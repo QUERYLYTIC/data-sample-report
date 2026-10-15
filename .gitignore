@@ -1,0 +1,7 @@
+/data-sample-report
+/data-sample-report.exe
+/dist/
+/data-sample-reports/
+*.test
+.DS_Store
+.env
