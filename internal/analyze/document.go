@@ -338,3 +338,25 @@ func rtfText(f *model.File) (string, error) {
 	s = strings.NewReplacer("{", "", "}", "", `\\`, `\`).Replace(s)
 	return s, nil
 }
+
+// ExtractText returns the plain text of a document, for checks on sampled
+// files.
+func ExtractText(path, subtype string) (string, error) {
+	f := &model.File{Abs: path, Subtype: subtype}
+	switch subtype {
+	case "PDF", "PDF (scanned)":
+		pages, err := PageTexts(path)
+		return strings.Join(pages, "\n"), err
+	case "DOCX":
+		return docxText(f)
+	case "PPTX":
+		return pptxText(f)
+	case "ODT", "ODP":
+		return odfText(f)
+	case "EPUB":
+		return epubText(f)
+	case "RTF":
+		return rtfText(f)
+	}
+	return "", nil
+}

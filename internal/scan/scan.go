@@ -15,6 +15,7 @@ import (
 	"github.com/QUERYLYTIC/data-sample-report/internal/gitinfo"
 	"github.com/QUERYLYTIC/data-sample-report/internal/model"
 	"github.com/QUERYLYTIC/data-sample-report/internal/report"
+	"github.com/QUERYLYTIC/data-sample-report/internal/sample"
 	"github.com/QUERYLYTIC/data-sample-report/internal/walk"
 )
 
@@ -61,11 +62,18 @@ func Run(root string, opt *model.Options) (*Result, error) {
 	}
 
 	targets, multi := FindTargets(root, opt.Mode)
-	runDir, err := freshDir(out, safeName(filepath.Base(root))+"-data-sample-report")
+	var masker *report.Masker
+	label := filepath.Base(root)
+	if opt.MaskNames {
+		masker = report.NewMasker()
+		label = masker.Name(label)
+	}
+	runDir, err := freshDir(out, safeName(label)+"-data-sample-report")
 	if err != nil {
 		return nil, err
 	}
 	res := &Result{RunDir: runDir, Multi: multi}
+	tools := analyze.FindTools(opt.NoFFmpeg)
 
 	for i, t := range targets {
 		if multi {
@@ -73,21 +81,37 @@ func Run(root string, opt *model.Options) (*Result, error) {
 		}
 		dir := runDir
 		if multi {
-			dir = filepath.Join(runDir, safeName(t.Name))
+			name := t.Name
+			if masker != nil {
+				name = masker.Name(name)
+			}
+			dir = filepath.Join(runDir, safeName(name))
 			if err := os.MkdirAll(dir, 0o755); err != nil {
 				return nil, err
 			}
 		}
-		dr, err := one(t, dir, append([]string{out}, t.Skip...), opt)
+		dr, err := one(t, dir, append([]string{out}, t.Skip...), tools, masker, multi, opt)
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", t.Name, err)
 		}
 		res.Datasets = append(res.Datasets, dr)
 	}
+	if multi {
+		if err := writeSummary(runDir, res); err != nil {
+			return nil, err
+		}
+	}
+	if err := os.WriteFile(filepath.Join(runDir, "README.txt"), []byte(report.ReadmeText(multi)), 0o644); err != nil {
+		return nil, err
+	}
+	opt.Say("Packing the zip")
+	if res.Zip, err = report.Zip(runDir); err != nil {
+		return nil, err
+	}
 	return res, nil
 }
 
-func one(t Target, dir string, skip []string, opt *model.Options) (*DatasetResult, error) {
+func one(t Target, dir string, skip []string, tools analyze.Tools, masker *report.Masker, multi bool, opt *model.Options) (*DatasetResult, error) {
 	ds, err := walk.Walk(t.Root, skip, opt)
 	if err != nil {
 		return nil, err
@@ -97,7 +121,6 @@ func one(t Target, dir string, skip []string, opt *model.Options) (*DatasetResul
 	if ds.Seed == 0 {
 		ds.Seed = deriveSeed(ds)
 	}
-	tools := analyze.FindTools(opt.NoFFmpeg)
 	opt.Say(fmt.Sprintf("Measuring %d files", len(ds.Files)))
 	analyze.Run(ds, tools, opt)
 	if len(t.Skip) == 0 || !gitinfo.IsRepo(t.Root) {
@@ -106,14 +129,37 @@ func one(t Target, dir string, skip []string, opt *model.Options) (*DatasetResul
 	if opt.GitHub {
 		addGitHub(ds, opt)
 	}
-	m := report.Build(ds, false, tools.FFmpeg != "", nil, nil)
-	if err := report.WriteJSON(dir, m); err != nil {
-		return nil, err
+
+	opt.Say("Picking the 10% sample")
+	plan := sample.Select(ds)
+	var mask func(string) string
+	if masker != nil {
+		masker.Apply(ds)
+		mask = masker.Segment
+	}
+	opt.Say("Writing the sample")
+	sr := sample.Write(ds, plan, dir, tools, opt, mask)
+	notes := append(plan.Notes, sr.Notes...)
+
+	m := report.Build(ds, masker != nil, tools.FFmpeg != "", sr.PII, notes)
+	opt.Say("Writing the reports")
+	for _, write := range []func(string, *report.Metadata) error{report.WriteJSON, report.WriteHTML, report.WritePDF, report.WriteXLSX} {
+		if err := write(dir, m); err != nil {
+			return nil, err
+		}
 	}
 	if err := report.WriteInventory(dir, ds.Files); err != nil {
 		return nil, err
 	}
-	return &DatasetResult{Name: t.Name, Dir: dir, Meta: m}, nil
+	if err := report.WriteSampleIndex(dir, ds.Files); err != nil {
+		return nil, err
+	}
+	if multi {
+		if err := os.WriteFile(filepath.Join(dir, "README.txt"), []byte(report.ReadmeText(false)), 0o644); err != nil {
+			return nil, err
+		}
+	}
+	return &DatasetResult{Name: ds.Name, Dir: dir, Meta: m}, nil
 }
 
 func addGitHub(ds *model.Dataset, opt *model.Options) {
