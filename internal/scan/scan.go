@@ -142,6 +142,9 @@ func one(t Target, dir string, skip []string, tools analyze.Tools, masker *repor
 	notes := append(plan.Notes, sr.Notes...)
 
 	m := report.Build(ds, masker != nil, tools.FFmpeg != "", sr.PII, notes)
+	if opt.AI {
+		addAI(m, opt)
+	}
 	opt.Say("Writing the reports")
 	for _, write := range []func(string, *report.Metadata) error{report.WriteJSON, report.WriteHTML, report.WritePDF, report.WriteXLSX} {
 		if err := write(dir, m); err != nil {

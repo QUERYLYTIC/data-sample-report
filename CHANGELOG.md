@@ -1,0 +1,12 @@
+# Changelog
+
+## v0.1.0 (not released yet)
+
+First version.
+
+- Describes every file in a folder and picks a 10% sample of each kind of data: code, text and documents by o200k_base tokens, tables by rows, audio and video by seconds, images, CAD and other files by count.
+- Reads type-specific facts for code, text, PDF and Office documents, CSV, JSON, Excel, Parquet, SQLite and SQL dumps, common image, audio and video formats, and DWG, DXF, IFC, STEP, STL, OBJ, glTF, Revit, SketchUp and Rhino files.
+- Keeps vendored dependencies, build output, generated and minified files, lockfiles, duplicate copies and files with secrets out of the sample, and counts them in the metadata.
+- Lists personal data found in the sample without changing it, and can hide folder and file names.
+- Writes metadata.json, inventory.csv, sample-index.csv, report.html, report.pdf and report.xlsx into one zip.
+- Local browser page and command line. Optional GitHub pull request and issue counts and an optional AI description with the owner's own key.

@@ -7,8 +7,10 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"strings"
 
+	"github.com/QUERYLYTIC/data-sample-report/internal/ai"
 	"github.com/QUERYLYTIC/data-sample-report/internal/model"
 	"github.com/QUERYLYTIC/data-sample-report/internal/report"
 	"github.com/QUERYLYTIC/data-sample-report/internal/scan"
@@ -24,7 +26,8 @@ both into one zip you can review before sending.
 
 Usage:
   data-sample-report                 open the page in your browser
-  data-sample-report ui              same as above
+  data-sample-report ui [--out DIR] [--no-browser]
+                                     same as above
   data-sample-report scan FOLDER     make the report from the command line
   data-sample-report version
 
@@ -33,6 +36,11 @@ Options for scan:
 
 func main() {
 	report.ToolVersion = version
+	// AI and GitHub keys may sit in a .env file next to the program. A .env
+	// inside the folder being scanned is never read.
+	if exe, err := os.Executable(); err == nil {
+		ai.LoadDotEnv(filepath.Join(filepath.Dir(exe), ".env"))
+	}
 	args := os.Args[1:]
 	cmd := ""
 	if len(args) > 0 {
