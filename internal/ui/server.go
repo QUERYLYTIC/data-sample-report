@@ -30,9 +30,10 @@ import (
 	"github.com/QUERYLYTIC/data-sample-report/internal/scan"
 )
 
-// UploadURL is the form the page links to after the zip is made. Set it when
-// building: -ldflags "-X github.com/QUERYLYTIC/data-sample-report/internal/ui.UploadURL=https://...".
-var UploadURL = ""
+// UploadURL is the form the page links to after the zip is made: the
+// CODERCOPS upload form. A build can point it at another form with
+// -ldflags "-X github.com/QUERYLYTIC/data-sample-report/internal/ui.UploadURL=https://...".
+var UploadURL = "https://forms.gle/NDiJ8coDwcdkAvG9A"
 
 //go:embed page.html
 var pageHTML string

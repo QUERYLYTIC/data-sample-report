@@ -9,4 +9,5 @@ First version.
 - Keeps vendored dependencies, build output, generated and minified files, lockfiles, duplicate copies and files with secrets out of the sample, and counts them in the metadata.
 - Lists personal data found in the sample without changing it, and can hide folder and file names.
 - Writes metadata.json, inventory.csv, sample-index.csv, report.html, report.pdf and report.xlsx into one zip.
+- The page's upload button opens the CODERCOPS upload form (https://forms.gle/NDiJ8coDwcdkAvG9A); builds can point it at another form.
 - Local browser page and command line. Optional GitHub pull request and issue counts and an optional AI description with the owner's own key.

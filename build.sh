@@ -1,7 +1,7 @@
 #!/bin/sh
 # Builds data-sample-report for Windows, macOS and Linux into dist/.
 #
-#   UPLOAD_URL=https://...  the upload form the page links to (optional)
+#   UPLOAD_URL=https://...  another upload form for the page's button (default: the CODERCOPS form)
 #   VERSION=v0.1.0          the version shown by the program (default: git describe)
 set -eu
 cd "$(dirname "$0")"
@@ -9,7 +9,10 @@ cd "$(dirname "$0")"
 VERSION="${VERSION:-$(git describe --tags --always --dirty 2>/dev/null || echo dev)}"
 UPLOAD_URL="${UPLOAD_URL:-}"
 PKG=github.com/QUERYLYTIC/data-sample-report
-LDFLAGS="-s -w -X main.version=$VERSION -X $PKG/internal/ui.UploadURL=$UPLOAD_URL"
+LDFLAGS="-s -w -X main.version=$VERSION"
+if [ -n "$UPLOAD_URL" ]; then
+	LDFLAGS="$LDFLAGS -X $PKG/internal/ui.UploadURL=$UPLOAD_URL"
+fi
 
 rm -rf dist
 mkdir -p dist
