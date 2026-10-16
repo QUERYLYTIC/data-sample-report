@@ -196,6 +196,22 @@ func (p *Plan) measured(key string, files []*model.File) {
 	if short > 0 {
 		short = p.compensate(key, files, short)
 	}
+	// A type with very little data still gets something: one small cut (or
+	// one whole file when nothing can be cut). The report shows the real share.
+	if !anySampled(files) && total > 0 {
+		r := p.rng(key + "|minimum")
+		for _, f := range order(files, r) {
+			f.Sampled = true
+			if f.Cuttable && f.Units > target {
+				f.SampleUnits = math.Max(target, 1)
+				p.Cuts[f] = Cut{Need: f.SampleUnits, Seed: r.Uint64()}
+			} else {
+				f.SampleUnits = f.Units
+			}
+			break
+		}
+		return
+	}
 	if target > 0 && short/target > 0.005 {
 		t, _, _ := strings.Cut(key, "|")
 		p.Notes = append(p.Notes, fmt.Sprintf("%s: the sample is %.1f%% short of 10%% because the remaining files could not be cut (%s)", t, 100*short/target, cutHint(model.Type(t))))
@@ -245,6 +261,15 @@ func (p *Plan) compensate(key string, files []*model.File, short float64) float6
 		return 0
 	}
 	return short
+}
+
+func anySampled(files []*model.File) bool {
+	for _, f := range files {
+		if f.Sampled {
+			return true
+		}
+	}
+	return false
 }
 
 func cutHint(t model.Type) string {

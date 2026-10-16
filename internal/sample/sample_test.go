@@ -200,3 +200,21 @@ func TestWindow(t *testing.T) {
 }
 
 func nil2() *rand.Rand { return rand.New(rand.NewPCG(1, 2)) }
+
+func TestTinyDatasetGetsSomething(t *testing.T) {
+	root := t.TempDir()
+	write(t, root, "a.py", []byte("def f():\n    return 1\n\ndef g():\n    return 2\n"))
+	ds, _, _, _ := scan(t, root, 3)
+	n := 0
+	for _, f := range ds.Files {
+		if f.Sampled {
+			n++
+			if f.SampleUnits <= 0 {
+				t.Errorf("%s sampled with %v units", f.Path, f.SampleUnits)
+			}
+		}
+	}
+	if n != 1 {
+		t.Errorf("sampled %d files", n)
+	}
+}
