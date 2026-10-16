@@ -75,7 +75,7 @@ These files are counted in the metadata but never sampled:
 
 - Nothing leaves your computer unless you turn on one of the two options below.
 - **GitHub counts** (off by default): adds the number of pull requests and issues. It uses your `gh` login or `GITHUB_TOKEN`, sends only the repository name, and reads back only counts.
-- **AI description** (off by default): adds a few sentences describing the data, written by Anthropic, OpenAI or Gemini with your own key. Only names and counts from the metadata are sent, never file contents. Put the key in a file named `.env` next to the program (`ANTHROPIC_API_KEY=...`, `OPENAI_API_KEY=...` or `GEMINI_API_KEY=...`), or for Anthropic run `ant auth login`. The program reads only that `.env`, never one inside the folder being scanned. The defaults are `claude-opus-5-5` (with refusal fallbacks on), `gpt-5-mini` and `gemini-flash-latest`; `--model` picks another.
+- **AI description** (off by default): adds a few sentences describing the data, written by Anthropic, OpenAI or Gemini with your own key. Only names and counts from the metadata are sent, never file contents. Put the key in a file named `.env` next to the program (`ANTHROPIC_API_KEY=...`, `OPENAI_API_KEY=...` or `GEMINI_API_KEY=...`), or for Anthropic run `ant auth login`. The program reads only that `.env`, never one inside the folder being scanned. Each provider has a default model; `--model` picks another.
 - Git history is read from the local `.git` folder as counts only: commits, merges, contributors, dates, branches and tags. No names, emails, branch names or messages are written unless you ask for commit messages, and then emails, links and branch names are removed.
 - Personal data in the sample (emails, phone numbers, card numbers, public IP addresses, US social security numbers, GPS in photos) is counted and listed in the report for you to check. It is not changed.
 - **Hide folder and file names** (`--mask-names`) replaces folder, file, sheet and table names with short codes everywhere in the zip. File contents are not changed, so look through the sample for names you don't want to share.
@@ -113,10 +113,6 @@ go build -o data-sample-report .
 
 `sh build.sh` builds all six release files into `dist/` with checksums. The page's upload button opens the CODERCOPS form; set `UPLOAD_URL=https://...` to point it at another form, and `VERSION=v0.1.0` to set the version.
 
-## Credits
-
-Token counts use OpenAI's `o200k_base` vocabulary from [tiktoken](https://github.com/openai/tiktoken) (MIT), bundled so no download is needed, through [tiktoken-go](https://github.com/pkoukk/tiktoken-go) (MIT). Other libraries: [excelize](https://github.com/xuri/excelize) (BSD-3-Clause), [fpdf](https://github.com/go-pdf/fpdf) (MIT), [pdfcpu](https://github.com/pdfcpu/pdfcpu) (Apache-2.0), [ledongthuc/pdf](https://github.com/ledongthuc/pdf) (BSD-3-Clause), [parquet-go](https://github.com/parquet-go/parquet-go) (Apache-2.0), [modernc.org/sqlite](https://gitlab.com/cznic/sqlite) (BSD-3-Clause), [mscfb](https://github.com/richardlehane/mscfb) (Apache-2.0), [golang.org/x/image](https://pkg.go.dev/golang.org/x/image) (BSD-3-Clause) and the [Anthropic Go SDK](https://github.com/anthropics/anthropic-sdk-go) (Apache-2.0).
-
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). The bundled tokenizer vocabulary keeps its own MIT notice in `internal/tokens/o200k_base.LICENSE`.

@@ -1,6 +1,7 @@
 package report
 
 import (
+	"bytes"
 	"fmt"
 	"path/filepath"
 	"strings"
@@ -9,6 +10,7 @@ import (
 	"golang.org/x/image/font/gofont/gobold"
 	"golang.org/x/image/font/gofont/goregular"
 
+	"github.com/QUERYLYTIC/data-sample-report/internal/brand"
 	"github.com/QUERYLYTIC/data-sample-report/internal/model"
 )
 
@@ -34,15 +36,17 @@ func WritePDF(dir string, m *Metadata) error {
 	f.SetFooterFunc(func() {
 		f.SetY(-12)
 		f.SetFont("go", "", 8)
-		f.SetTextColor(110, 115, 125)
+		f.SetTextColor(13, 58, 110)
 		f.CellFormat(0, 4, fmt.Sprintf("%s · %s %s · page %d", m.Tool.Brand, m.Tool.Name, m.Tool.Version, f.PageNo()), "", 0, "C", false, 0, "")
 	})
 	f.AddPage()
 
-	f.SetFont("go", "B", 9)
-	f.SetTextColor(29, 110, 242)
-	f.CellFormat(0, 5, m.Tool.Brand, "", 1, "L", false, 0, "")
-	f.SetTextColor(11, 12, 15)
+	// CODERCOPS banner across the top of the first page.
+	f.RegisterImageOptionsReader("banner", fpdf.ImageOptions{ImageType: "JPG"}, bytes.NewReader(brand.Banner))
+	bannerH := d.w * 300 / 1200
+	f.ImageOptions("banner", pdfMargin, pdfMargin, d.w, bannerH, false, fpdf.ImageOptions{ImageType: "JPG"}, 0, "")
+	f.SetY(pdfMargin + bannerH + 6)
+	f.SetTextColor(13, 58, 110)
 	f.SetFont("go", "B", 20)
 	f.CellFormat(0, 10, "Data sample report", "", 1, "L", false, 0, "")
 	f.SetFont("go", "", 10)
@@ -188,8 +192,9 @@ func (d *pdfDoc) heading(s string) {
 		d.AddPage()
 	}
 	d.SetFont("go", "B", 13)
-	d.SetTextColor(11, 12, 15)
+	d.SetTextColor(13, 58, 110)
 	d.CellFormat(0, 8, s, "", 1, "L", false, 0, "")
+	d.SetTextColor(11, 12, 15)
 	d.SetFont("go", "", 10)
 }
 
@@ -246,9 +251,9 @@ func (d *pdfDoc) table(head []string, rows [][]string, weights []float64, right 
 		return "L"
 	}
 	d.SetFont("go", "B", 8.5)
-	d.SetFillColor(246, 247, 249)
-	d.SetDrawColor(228, 231, 236)
-	d.SetTextColor(91, 97, 112)
+	d.SetFillColor(13, 58, 110)
+	d.SetDrawColor(215, 222, 232)
+	d.SetTextColor(255, 255, 255)
 	for i, h := range head {
 		d.CellFormat(widths[i], 7, " "+strings.ToUpper(h)+" ", "B", 0, align(i), true, 0, "")
 	}

@@ -15,8 +15,9 @@ import (
 func WriteXLSX(dir string, m *Metadata) error {
 	x := excelize.NewFile()
 	defer x.Close()
-	bold, _ := x.NewStyle(&excelize.Style{Font: &excelize.Font{Bold: true}})
-	head, _ := x.NewStyle(&excelize.Style{Font: &excelize.Font{Bold: true, Color: "FFFFFF"}, Fill: excelize.Fill{Type: "pattern", Color: []string{"1D6EF2"}, Pattern: 1}})
+	// CODERCOPS navy for the title and the header rows.
+	bold, _ := x.NewStyle(&excelize.Style{Font: &excelize.Font{Bold: true, Size: 14, Color: "0D3A6E"}})
+	head, _ := x.NewStyle(&excelize.Style{Font: &excelize.Font{Bold: true, Color: "FFFFFF"}, Fill: excelize.Fill{Type: "pattern", Color: []string{"0D3A6E"}, Pattern: 1}})
 
 	x.SetSheetName("Sheet1", "Summary")
 	rows := [][]any{

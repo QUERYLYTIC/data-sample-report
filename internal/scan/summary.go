@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/QUERYLYTIC/data-sample-report/internal/brand"
 	"github.com/QUERYLYTIC/data-sample-report/internal/model"
 	"github.com/QUERYLYTIC/data-sample-report/internal/report"
 )
@@ -75,11 +76,11 @@ func writeSummary(runDir string, res *Result) error {
 	return summaryTmpl.Execute(h, map[string]any{"Rows": rows, "Types": types, "Brand": report.Brand, "Version": report.ToolVersion})
 }
 
-var summaryTmpl = template.Must(template.New("s").Parse(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Data sample summary</title>
-<style>body{margin:0;background:#fbfcfd;color:#0b0c0f;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}main{max-width:1280px;margin:0 auto;padding:36px 24px}
-.brand{font-weight:700;letter-spacing:.08em;font-size:13px;color:#1d6ef2}h1{font-size:26px;font-weight:600;margin:6px 0 18px}
-table{border-collapse:collapse;width:100%;background:#fff;border:1px solid #e4e7ec}th,td{padding:7px 10px;border-bottom:1px solid #e4e7ec;text-align:left;white-space:nowrap}th{font-size:12px;color:#5b6170;text-transform:uppercase;background:#f6f7f9}td.n{text-align:right}a{color:#1d6ef2}p{color:#5b6170}</style></head>
-<body><main><div class="brand">{{.Brand}}</div><h1>Data sample summary</h1><p>One row per dataset. Each column shows sampled of what can be sampled. Open a dataset's report for details.</p>
+var summaryTmpl = template.Must(template.New("s").Parse(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="` + brand.IconURI() + `"><title>Data sample summary</title>
+<style>` + brand.DarkCSS + `main{max-width:1280px;margin:0 auto;padding:32px 24px 64px}h1{font-size:26px;font-weight:600;margin:22px 0 8px}
+th,td{white-space:nowrap}p{color:var(--muted)}</style></head>
+<body><main><img class="banner" src="` + brand.BannerURI() + `" alt="{{.Brand}}"><h1>Data sample summary</h1><p>One row per dataset. Each column shows sampled of what can be sampled. Open a dataset's report for details.</p>
 <div style="overflow-x:auto"><table><tr><th>Dataset</th><th class="n">Files</th><th class="n">Size</th><th class="n">Sample items</th>{{range .Types}}<th class="n">{{.}}</th>{{end}}</tr>
 {{range .Rows}}<tr><td><a href="{{.Folder}}/report.html">{{.Name}}</a></td><td class="n">{{.Files}}</td><td class="n">{{.Size}}</td><td class="n">{{.Items}}</td>{{range .Cells}}<td class="n">{{.}}</td>{{end}}</tr>{{end}}
 </table></div><p>Made with data-sample-report {{.Version}}. Review everything before sending.</p></main></body></html>`))

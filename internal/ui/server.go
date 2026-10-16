@@ -24,6 +24,7 @@ import (
 
 	"github.com/QUERYLYTIC/data-sample-report/internal/ai"
 	"github.com/QUERYLYTIC/data-sample-report/internal/analyze"
+	"github.com/QUERYLYTIC/data-sample-report/internal/brand"
 	"github.com/QUERYLYTIC/data-sample-report/internal/github"
 	"github.com/QUERYLYTIC/data-sample-report/internal/model"
 	"github.com/QUERYLYTIC/data-sample-report/internal/report"
@@ -37,6 +38,13 @@ var UploadURL = "https://forms.gle/NDiJ8coDwcdkAvG9A"
 
 //go:embed page.html
 var pageHTML string
+
+// themedPage is the page with the CODERCOPS theme, banner and icon filled in.
+var themedPage = strings.NewReplacer(
+	"/*THEME*/", brand.DarkCSS,
+	"/*BANNER*/", brand.BannerURI(),
+	"/*ICON*/", brand.IconURI(),
+).Replace(pageHTML)
 
 type job struct {
 	mu     sync.Mutex
@@ -158,7 +166,7 @@ func writeJSON(w http.ResponseWriter, v any) {
 func (s *Server) page(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'")
-	w.Write([]byte(pageHTML))
+	w.Write([]byte(themedPage))
 }
 
 func (s *Server) config(w http.ResponseWriter, r *http.Request) {
