@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Adds a step-by-step guide with real screenshots: docs/data-sample-report-guide.pdf.
+- Corrects the macOS start steps in the README. The downloaded file can't be opened by double-clicking or with right-click, Open; it has to be started from Terminal.
+
 ## v0.1.0 (16 October 2026)
 
 First version.

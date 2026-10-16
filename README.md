@@ -9,17 +9,29 @@ It works on code repositories, documents and text, tables and databases, images,
 
 ## Run it
 
+The [step-by-step guide (PDF)](docs/data-sample-report-guide.pdf) walks through every step below with real screenshots, from the download to the upload.
+
 1. Download the program for your computer from the [releases page](https://github.com/QUERYLYTIC/data-sample-report/releases): `windows-amd64.exe` for most Windows PCs, `darwin-arm64` for Apple silicon Macs, `darwin-amd64` for older Intel Macs, `linux-amd64` for most Linux PCs.
-2. Double-click it. A page opens in your browser.
+2. Start it. On Windows, double-click the `.exe`. On a Mac or Linux, start it from Terminal (see below). A page opens in your browser.
 3. Pick the folder, choose the options you want, and press **Create my report**.
 4. When it is done, download the zip, open `report.html` inside it, and look through the `sample` folder.
 5. Upload the zip in the CODERCOPS form: https://forms.gle/NDiJ8coDwcdkAvG9A (the page has a button that opens it). You need a Google account to upload. The form takes up to 5 files of 10 GB each, so a zip over 9 GB is split into parts for you (see below). If yours is bigger than that, say so in the form and we will send another way to share it.
 
 The page only runs on your own computer (it listens on `127.0.0.1`) and needs a private link the program prints, so no website can use it. Keep the small program window open while you use the page, and close it when you are done.
 
-The program is not signed with an Apple or Microsoft certificate yet, so the first start needs one extra step:
+The program is not signed with an Apple or Microsoft certificate yet, so the first start needs an extra step:
 
-- **macOS:** right-click the file, choose **Open**, then **Open** again. Or run `xattr -d com.apple.quarantine data-sample-report-*` in Terminal first. On a Mac you may also need `chmod +x data-sample-report-*` after downloading.
+- **macOS:** double-clicking the download does not work, because Finder treats it as a document. Open Terminal and run these four lines (use `darwin-amd64` on an Intel Mac):
+
+  ```sh
+  cd ~/Downloads
+  chmod +x data-sample-report-v0.1.0-darwin-arm64
+  xattr -d com.apple.quarantine data-sample-report-v0.1.0-darwin-arm64
+  ./data-sample-report-v0.1.0-darwin-arm64
+  ```
+
+  If macOS says the program was "Not Opened", click **Done** (not Move to Bin, which deletes it) and run the `xattr` line and the last line again. macOS 26 offers no Open Anyway button for it.
+- **Linux:** run `chmod +x` on the file, then start it with `./` and its name.
 - **Windows:** if SmartScreen says it protected your PC, click **More info**, then **Run anyway**.
 
 You can check the download against `SHA256SUMS.txt` on the releases page.
