@@ -25,7 +25,7 @@ func TestBuildGroups(t *testing.T) {
 	if m.Duplicates.Files != 1 || len(m.Privacy.SecretFiles) != 1 || m.Privacy.PIITotals["email"] != 2 {
 		t.Errorf("dups %+v privacy %+v", m.Duplicates, m.Privacy)
 	}
-	if Target(model.Files, 3, 3) != 1 || Target(model.Files, 26, 26) != 3 {
+	if model.Target(model.Files, 3) != 1 || model.Target(model.Files, 26) != 3 {
 		t.Error("file target rounding")
 	}
 }
