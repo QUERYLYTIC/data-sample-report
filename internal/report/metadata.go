@@ -34,6 +34,7 @@ type Metadata struct {
 	SizeBands  []*Count          `json:"size_bands"`
 	Modified   DateRange         `json:"modified"`
 	Largest    []FileRef         `json:"largest_files"`
+	Code       *CodeInfo         `json:"code,omitempty"`
 	Git        *model.GitInfo    `json:"git,omitempty"`
 	GitHub     *model.GitHubInfo `json:"github,omitempty"`
 	AI         *AIInfo           `json:"ai_description,omitempty"`
@@ -113,6 +114,25 @@ type FileRef struct {
 	Path string     `json:"path"`
 	Type model.Type `json:"type"`
 	Size int64      `json:"size"`
+}
+
+// CodeInfo sums up code-specific facts across the dataset.
+type CodeInfo struct {
+	TestFiles  int           `json:"test_files"`
+	TestTokens float64       `json:"test_tokens"`
+	Manifests  []ManifestRef `json:"dependency_manifests"`
+	Licenses   []LicenseRef  `json:"license_files"`
+}
+
+type ManifestRef struct {
+	Path         string `json:"path"`
+	Kind         string `json:"kind"`
+	Dependencies int    `json:"dependencies"`
+}
+
+type LicenseRef struct {
+	Path    string `json:"path"`
+	License string `json:"license"`
 }
 
 type AIInfo struct {
@@ -221,6 +241,9 @@ func Build(ds *model.Dataset, masked, ffmpeg bool, pii PII, sampleNotes []string
 				m.Sample.Cuts++
 			}
 		}
+		if f.Details != nil && f.Excluded != model.ExDuplicate {
+			addCode(m, f)
+		}
 		e := extOf(f.Path)
 		add(exts, e, f.Size)
 		top := "(root)"
@@ -295,6 +318,30 @@ func Build(ds *model.Dataset, masked, ffmpeg bool, pii PII, sampleNotes []string
 	}
 	m.Sample.Notes = sampleNotes
 	return m
+}
+
+func addCode(m *Metadata, f *model.File) {
+	d := f.Details
+	_, test := d["test"]
+	kind, manifest := d["manifest"].(string)
+	lic, hasLic := d["license"].(string)
+	if !test && !manifest && !hasLic {
+		return
+	}
+	if m.Code == nil {
+		m.Code = &CodeInfo{Manifests: []ManifestRef{}, Licenses: []LicenseRef{}}
+	}
+	if test {
+		m.Code.TestFiles++
+		m.Code.TestTokens += f.Units
+	}
+	if manifest {
+		n, _ := d["dependencies"].(int)
+		m.Code.Manifests = append(m.Code.Manifests, ManifestRef{f.Path, kind, n})
+	}
+	if hasLic {
+		m.Code.Licenses = append(m.Code.Licenses, LicenseRef{f.Path, lic})
+	}
 }
 
 // Target is the number of units the sample aims for: 10% of the eligible
