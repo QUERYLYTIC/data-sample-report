@@ -13,7 +13,7 @@ It works on code repositories, documents and text, tables and databases, images,
 2. Double-click it. A page opens in your browser.
 3. Pick the folder, choose the options you want, and press **Create my report**.
 4. When it is done, download the zip, open `report.html` inside it, and look through the `sample` folder.
-5. Upload the zip in the CODERCOPS form: https://forms.gle/NDiJ8coDwcdkAvG9A (the page has a button that opens it). You need a Google account to upload, and the zip can be up to 10 GB. If yours is bigger, say so in the form and we will send another way to share it.
+5. Upload the zip in the CODERCOPS form: https://forms.gle/NDiJ8coDwcdkAvG9A (the page has a button that opens it). You need a Google account to upload. The form takes up to 5 files of 10 GB each, so a zip over 9 GB is split into parts for you (see below). If yours is bigger than that, say so in the form and we will send another way to share it.
 
 The page only runs on your own computer (it listens on `127.0.0.1`) and needs a private link the program prints, so no website can use it. Keep the small program window open while you use the page, and close it when you are done.
 
@@ -37,6 +37,8 @@ You can check the download against `SHA256SUMS.txt` on the releases page.
 | `sample/` | The 10% sample, in the original folder layout. |
 
 If the folder holds several repositories, each one gets its own folder with these files, and the zip also has `summary.html` and `summary.csv` covering all of them.
+
+A zip over 9 GB is split into parts named like `myfolder-data-sample-report.zip.001`, `.002` and so on, each under the form's 10 GB limit, and the page shows one download button per part. Upload every part. To join them again: `cat myfolder-data-sample-report.zip.0* > myfolder-data-sample-report.zip` on macOS or Linux, `copy /b myfolder-data-sample-report.zip.001+myfolder-data-sample-report.zip.002 myfolder-data-sample-report.zip` on Windows (list every part), or open the `.001` file with 7-Zip.
 
 ## How the 10% is measured
 

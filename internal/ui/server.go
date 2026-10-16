@@ -353,13 +353,32 @@ func (s *Server) status(w http.ResponseWriter, r *http.Request) {
 			}
 			ds = append(ds, v)
 		}
-		size := int64(0)
-		if st, err := os.Stat(j.result.Zip); err == nil {
-			size = st.Size()
+		var files []map[string]any
+		for i, p := range resultFiles(j.result) {
+			size := int64(0)
+			if st, err := os.Stat(p); err == nil {
+				size = st.Size()
+			}
+			files = append(files, map[string]any{"index": i, "name": filepath.Base(p), "size": report.Bytes(size)})
 		}
-		out["result"] = map[string]any{"zip": filepath.Base(j.result.Zip), "zipPath": j.result.Zip, "zipSize": report.Bytes(size), "folder": j.result.RunDir, "datasets": ds}
+		where := j.result.Zip
+		if where == "" && len(j.result.Parts) > 0 {
+			where = filepath.Dir(j.result.Parts[0])
+		}
+		out["result"] = map[string]any{"files": files, "split": len(j.result.Parts) > 0, "where": where, "folder": j.result.RunDir, "datasets": ds}
+		if len(j.result.Parts) > 0 {
+			out["result"].(map[string]any)["joinHelp"] = report.JoinHelp(strings.TrimSuffix(filepath.Base(j.result.Parts[0]), ".001"))
+		}
 	}
 	writeJSON(w, out)
+}
+
+// resultFiles lists what the owner downloads: the zip, or its parts.
+func resultFiles(r *scan.Result) []string {
+	if len(r.Parts) > 0 {
+		return r.Parts
+	}
+	return []string{r.Zip}
 }
 
 func (s *Server) download(w http.ResponseWriter, r *http.Request) {
@@ -368,9 +387,21 @@ func (s *Server) download(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "no zip yet", http.StatusNotFound)
 		return
 	}
-	w.Header().Set("Content-Type", "application/zip")
-	w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename=%q`, filepath.Base(j.result.Zip)))
-	http.ServeFile(w, r, j.result.Zip)
+	files := resultFiles(j.result)
+	i := 0
+	if v := r.URL.Query().Get("part"); v != "" {
+		if _, err := fmt.Sscan(v, &i); err != nil || i < 0 || i >= len(files) {
+			http.Error(w, "no such part", http.StatusNotFound)
+			return
+		}
+	}
+	name := filepath.Base(files[i])
+	w.Header().Set("Content-Type", "application/octet-stream")
+	if strings.HasSuffix(name, ".zip") {
+		w.Header().Set("Content-Type", "application/zip")
+	}
+	w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename=%q`, name))
+	http.ServeFile(w, r, files[i])
 }
 
 func (s *Server) reveal(w http.ResponseWriter, r *http.Request) {
@@ -379,5 +410,5 @@ func (s *Server) reveal(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "no result yet", http.StatusNotFound)
 		return
 	}
-	writeJSON(w, map[string]bool{"ok": Open(filepath.Dir(j.result.Zip)) == nil})
+	writeJSON(w, map[string]bool{"ok": Open(filepath.Dir(resultFiles(j.result)[0])) == nil})
 }
