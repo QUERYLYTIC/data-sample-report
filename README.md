@@ -5,7 +5,7 @@ A tool from CODERCOPS for data owners. Point it at a folder and it writes one zi
 - a description of all the data in the folder (every file, its type, its size and the facts that matter for its type), and
 - a 10% sample of that data, picked so it represents the whole.
 
-It works on code repositories, documents and text, tables and databases, images, audio, video, CAD and BIM files, and anything else in the folder. It runs on your computer, and it never uploads anything by itself. You look the zip over and decide whether to send it.
+It works on code repositories, documents and text, tables and databases, images, audio, video, CAD and BIM files, and anything else in the folder. It runs on your computer, and it never uploads anything by itself. You look the zip over and decide whether to send it. If you do, you upload it in the [CODERCOPS upload form](https://forms.gle/NDiJ8coDwcdkAvG9A).
 
 ## Run it
 
@@ -15,7 +15,7 @@ The [step-by-step guide (PDF)](docs/data-sample-report-guide.pdf) walks through 
 2. Start it. On Windows, double-click the `.exe`. On a Mac or Linux, start it from Terminal (see below). A page opens in your browser.
 3. Pick the folder, choose the options you want, and press **Create my report**.
 4. When it is done, download the zip, open `report.html` inside it, and look through the `sample` folder.
-5. Upload the zip in the CODERCOPS form: https://forms.gle/NDiJ8coDwcdkAvG9A (the page has a button that opens it). You need a Google account to upload. The form takes up to 5 files of 10 GB each, so a zip over 9 GB is split into parts for you (see below). If yours is bigger than that, say so in the form and we will send another way to share it.
+5. Upload the zip in the [CODERCOPS upload form](https://forms.gle/NDiJ8coDwcdkAvG9A). The page's **Open the upload form** button opens the same form. [Send it to CODERCOPS](#send-it-to-codercops) below says what the form asks for.
 
 The page only runs on your own computer (it listens on `127.0.0.1`) and needs a private link the program prints, so no website can use it. Keep the small program window open while you use the page, and close it when you are done.
 
@@ -35,6 +35,17 @@ The program is not signed with an Apple or Microsoft certificate yet, so the fir
 - **Windows:** if SmartScreen says it protected your PC, click **More info**, then **Run anyway**.
 
 You can check the download against `SHA256SUMS.txt` on the releases page.
+
+## Send it to CODERCOPS
+
+Upload the zip in the CODERCOPS data form: [forms.gle/NDiJ8coDwcdkAvG9A](https://forms.gle/NDiJ8coDwcdkAvG9A). The **Open the upload form** button on the program's page opens the same form.
+
+- Sign in to Google when the form asks. Google needs an account for file uploads. We reply to the email address the form records.
+- The form asks for your name, your company type, industry and region, and why you have the right to license the data. Then you tick the kinds of data in your folder, say how much of it was made with AI tools, and tick the three confirmations.
+- Add the zip under the upload question. It takes up to 5 files of 10 GB each. A zip over 9 GB comes in parts (see [What is in the zip](#what-is-in-the-zip)), so add every part. If your data needs more room than that, say so in the last question and we will send another way to share it.
+- Check the zip before you press **Submit**. Files can't be changed or removed after that.
+
+The [step-by-step guide (PDF)](docs/data-sample-report-guide.pdf) shows each question of the form with screenshots.
 
 ## What is in the zip
 
