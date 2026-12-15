@@ -10,6 +10,9 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/QUERYLYTIC/data-sample-report/internal/analyze"
+	"github.com/QUERYLYTIC/data-sample-report/internal/github"
+	"github.com/QUERYLYTIC/data-sample-report/internal/gitinfo"
 	"github.com/QUERYLYTIC/data-sample-report/internal/model"
 	"github.com/QUERYLYTIC/data-sample-report/internal/report"
 	"github.com/QUERYLYTIC/data-sample-report/internal/walk"
@@ -94,7 +97,16 @@ func one(t Target, dir string, skip []string, opt *model.Options) (*DatasetResul
 	if ds.Seed == 0 {
 		ds.Seed = deriveSeed(ds)
 	}
-	m := report.Build(ds, false, false, nil, nil)
+	tools := analyze.FindTools(opt.NoFFmpeg)
+	opt.Say(fmt.Sprintf("Measuring %d files", len(ds.Files)))
+	analyze.Run(ds, tools, opt)
+	if len(t.Skip) == 0 || !gitinfo.IsRepo(t.Root) {
+		ds.Git = gitinfo.Read(t.Root, opt.CommitMessages)
+	}
+	if opt.GitHub {
+		addGitHub(ds, opt)
+	}
+	m := report.Build(ds, false, tools.FFmpeg != "", nil, nil)
 	if err := report.WriteJSON(dir, m); err != nil {
 		return nil, err
 	}
@@ -102,6 +114,20 @@ func one(t Target, dir string, skip []string, opt *model.Options) (*DatasetResul
 		return nil, err
 	}
 	return &DatasetResult{Name: t.Name, Dir: dir, Meta: m}, nil
+}
+
+func addGitHub(ds *model.Dataset, opt *model.Options) {
+	if ds.Git == nil || ds.Git.GitHubRepo == "" {
+		ds.GitHub = &model.GitHubInfo{Note: "skipped: no GitHub remote named origin"}
+		return
+	}
+	opt.Say("Reading pull request and issue counts from GitHub")
+	gh, err := github.Counts(ds.Git.GitHubRepo, github.Token())
+	if err != nil {
+		ds.GitHub = &model.GitHubInfo{Note: "skipped: " + err.Error()}
+		return
+	}
+	ds.GitHub = gh
 }
 
 // FindTargets decides between one report and one report per dataset.
