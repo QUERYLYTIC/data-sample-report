@@ -63,6 +63,20 @@ const (
 // SampleRate is fixed: the tool always samples 10%.
 const SampleRate = 0.10
 
+// Target is the number of units the sample aims for: 10% of the eligible
+// units. Whole-unit amounts (files, rows) are rounded, with at least one
+// when any exist.
+func Target(u Unit, eligibleUnits float64) float64 {
+	t := eligibleUnits * SampleRate
+	if u == Files || u == Rows {
+		t = float64(int64(t + 0.5))
+		if t < 1 && eligibleUnits > 0 {
+			t = 1
+		}
+	}
+	return t
+}
+
 // File is one file of the complete data.
 type File struct {
 	Path        string         `json:"path"`

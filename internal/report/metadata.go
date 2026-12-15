@@ -267,7 +267,7 @@ func Build(ds *model.Dataset, masked, ffmpeg bool, pii PII, sampleNotes []string
 	}
 
 	for key, g := range groups {
-		g.TargetUnits = Target(g.Unit, g.EligibleUnits, g.EligibleFiles)
+		g.TargetUnits = model.Target(g.Unit, g.EligibleUnits)
 		if g.EligibleUnits > 0 {
 			g.Percent = round2(100 * g.SampledUnits / g.EligibleUnits)
 		}
@@ -342,19 +342,6 @@ func addCode(m *Metadata, f *model.File) {
 	if hasLic {
 		m.Code.Licenses = append(m.Code.Licenses, LicenseRef{f.Path, lic})
 	}
-}
-
-// Target is the number of units the sample aims for: 10% of the eligible
-// units, and for whole-file units at least one file when any exist.
-func Target(u model.Unit, eligibleUnits float64, eligibleFiles int) float64 {
-	t := eligibleUnits * model.SampleRate
-	if u == model.Files || u == model.Rows {
-		t = float64(int64(t + 0.5))
-		if t < 1 && eligibleUnits > 0 {
-			t = 1
-		}
-	}
-	return t
 }
 
 func add(m map[string]*Count, k string, size int64) {
