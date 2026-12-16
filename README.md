@@ -13,7 +13,7 @@ It works on code repositories, documents and text, tables and databases, images,
 2. Double-click it. A page opens in your browser.
 3. Pick the folder, choose the options you want, and press **Create my report**.
 4. When it is done, download the zip, open `report.html` inside it, and look through the `sample` folder.
-5. Send the zip the way you agreed with us (the page has a button for the upload form when one is set up).
+5. Upload the zip in the CODERCOPS form: https://forms.gle/NDiJ8coDwcdkAvG9A (the page has a button that opens it). You need a Google account to upload, and the zip can be up to 10 GB. If yours is bigger, say so in the form and we will send another way to share it.
 
 The page only runs on your own computer (it listens on `127.0.0.1`) and needs a private link the program prints, so no website can use it. Keep the small program window open while you use the page, and close it when you are done.
 
@@ -109,7 +109,7 @@ go test ./...
 go build -o data-sample-report .
 ```
 
-`sh build.sh` builds all six release files into `dist/` with checksums. Set `UPLOAD_URL=https://...` to show an upload form button on the page, and `VERSION=v0.1.0` to set the version.
+`sh build.sh` builds all six release files into `dist/` with checksums. The page's upload button opens the CODERCOPS form; set `UPLOAD_URL=https://...` to point it at another form, and `VERSION=v0.1.0` to set the version.
 
 ## Credits
 
