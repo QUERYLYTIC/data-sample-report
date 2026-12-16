@@ -25,7 +25,7 @@ func TestProviders(t *testing.T) {
 				w.WriteHeader(401)
 				return
 			}
-			json.NewEncoder(w).Encode(map[string]any{"id": "msg_1", "type": "message", "role": "assistant", "model": "claude-opus-5-5",
+			json.NewEncoder(w).Encode(map[string]any{"id": "msg_1", "type": "message", "role": "assistant", "model": "test-model",
 				"stop_reason": "end_turn", "content": []map[string]any{{"type": "text", "text": "A code dataset."}},
 				"usage": map[string]int{"input_tokens": 1, "output_tokens": 1}})
 		case r.URL.Path == "/openai":

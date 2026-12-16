@@ -8,6 +8,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/QUERYLYTIC/data-sample-report/internal/brand"
 	"github.com/QUERYLYTIC/data-sample-report/internal/model"
 )
 
@@ -80,34 +81,27 @@ var funcs = template.FuncMap{
 	"more": func(n, total int) int { return total - n },
 }
 
-const css = `
-:root{--bg:#fbfcfd;--fg:#0b0c0f;--muted:#5b6170;--line:#e4e7ec;--card:#fff;--accent:#1d6ef2;--accent-soft:#e8f0fe;--warn:#b54708;--warn-soft:#fef0e6}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
-main{max-width:1080px;margin:0 auto;padding:40px 24px 64px}
-header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:28px;flex-wrap:wrap}
-.brand{font-weight:700;letter-spacing:.08em;font-size:13px;color:var(--accent)}
-h1{font-size:28px;margin:6px 0 4px;font-weight:600}h2{font-size:19px;margin:36px 0 12px;font-weight:600}h3{font-size:15px;margin:20px 0 8px}
-.muted{color:var(--muted)}.small{font-size:13px}
+// css adds the report layout to the shared CODERCOPS dark theme.
+var css = brand.DarkCSS + `
+main{max-width:1080px;margin:0 auto;padding:32px 24px 64px}
+header.head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;border-bottom:1px solid var(--line);padding:22px 0 18px;margin-bottom:24px;flex-wrap:wrap}
+h1{font-size:28px;margin:0 0 4px;font-weight:600}h2{font-size:19px;margin:36px 0 12px;font-weight:600}h3{font-size:15px;margin:20px 0 8px}
+.small{font-size:13px}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
-.card b{display:block;font-size:22px;font-weight:600;margin-top:2px}
-table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:14px}
-th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em;background:#f6f7f9}
-tr:last-child td{border-bottom:0}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.bar{height:8px;background:var(--accent-soft);border-radius:4px;min-width:60px}.bar i{display:block;height:8px;background:var(--accent);border-radius:4px}
-.pill{display:inline-block;padding:1px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:600}
-.pill.warn{background:var(--warn-soft);color:var(--warn)}
-.note{background:var(--warn-soft);border:1px solid #f9d8c2;border-radius:12px;padding:12px 16px;margin:8px 0}
-.ai{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:12px 16px}
-code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.card b{display:block;font-size:22px;font-weight:600;margin-top:2px;color:#f3f6fa}
+.ai{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--glow);border-radius:8px;padding:12px 16px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:760px){.grid2{grid-template-columns:1fr}}
 footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+@media print{.card b{color:#0b0c0f}}
 `
 
-const page = `<!DOCTYPE html>
+var page = `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="` + brand.IconURI() + `">
 <title>{{.Dataset.Name}} · data sample report</title><style>` + css + `</style></head><body><main>
-<header><div><div class="brand">{{.Tool.Brand}}</div><h1>Data sample report</h1>
+<img class="banner" src="` + brand.BannerURI() + `" alt="{{.Tool.Brand}}">
+<header class="head"><div><h1>Data sample report</h1>
 <div class="muted">{{.Dataset.Name}}{{if .Dataset.NamesMasked}} <span class="pill">names masked</span>{{end}}</div></div>
 <div class="muted small">Made {{date .Tool.Generated}} with {{.Tool.Name}} {{.Tool.Version}}<br>Sample seed {{.Seed}}</div></header>
 

@@ -1,6 +1,6 @@
-// Package tokens counts o200k_base tokens offline. The vocabulary file is
-// OpenAI's o200k_base.tiktoken (MIT, from github.com/openai/tiktoken), gzipped
-// and embedded so no network is needed.
+// Package tokens counts o200k_base tokens offline. The o200k_base vocabulary
+// is gzipped and embedded so no network is needed; its license notice is in
+// o200k_base.LICENSE.
 package tokens
 
 import (
@@ -21,7 +21,7 @@ import (
 //go:embed o200k_base.tiktoken.gz
 var vocabGz []byte
 
-// vocabSHA256 is the hash OpenAI publishes for o200k_base.tiktoken.
+// vocabSHA256 is the published hash of o200k_base.tiktoken.
 const vocabSHA256 = "446a9538cb6c348e3516120d7c08b09f57c36495e2acfffe59a5bf8b0cfb1a2d"
 
 // Name is the encoding used for every token count.
@@ -46,7 +46,7 @@ func (loader) LoadTiktokenBpe(string) (map[string]int, error) {
 	}
 	sum := sha256.Sum256(raw)
 	if hex.EncodeToString(sum[:]) != vocabSHA256 {
-		return nil, fmt.Errorf("embedded o200k_base vocabulary does not match OpenAI's hash")
+		return nil, fmt.Errorf("embedded o200k_base vocabulary does not match its published hash")
 	}
 	ranks := make(map[string]int, 200000)
 	for _, line := range bytes.Split(raw, []byte("\n")) {
