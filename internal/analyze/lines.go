@@ -380,3 +380,9 @@ func (l *langSample) guess() (script, language string) {
 	}
 	return script, ""
 }
+
+// OpenText is openText for other packages.
+func OpenText(path string) (io.ReadCloser, string, error) { return openText(path) }
+
+// EachLine is eachLine for other packages.
+func EachLine(r io.Reader, fn func(line []byte)) (int64, error) { return eachLine(r, fn) }

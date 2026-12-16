@@ -1,9 +1,14 @@
 package scan
 
 import (
+	"archive/zip"
+	"io"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
+
+	"github.com/QUERYLYTIC/data-sample-report/internal/model"
 )
 
 func mk(t *testing.T, p string) {
@@ -66,6 +71,39 @@ func TestSafeName(t *testing.T) {
 	for in, want := range map[string]string{"my repo (other files)": "my-repo-other-files", "a/b": "a-b", "...": "dataset", "naïve": "naïve"} {
 		if got := safeName(in); got != want {
 			t.Errorf("%q -> %q, want %q", in, got, want)
+		}
+	}
+}
+
+func TestRunMasked(t *testing.T) {
+	root := filepath.Join(t.TempDir(), "acmecorp-data")
+	for i := 0; i < 30; i++ {
+		p := filepath.Join(root, "acmepayroll", "module"+strings.Repeat("x", i%3)+string(rune('a'+i))+".py")
+		os.MkdirAll(filepath.Dir(p), 0o755)
+		os.WriteFile(p, []byte(strings.Repeat("print('hello world')\n", 50+i)), 0o644)
+	}
+	out := t.TempDir()
+	res, err := Run(root, &model.Options{Out: out, MaskNames: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.Zip == "" || strings.Contains(res.Zip, "acme") {
+		t.Fatalf("zip %q", res.Zip)
+	}
+	z, err := zip.OpenReader(res.Zip)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer z.Close()
+	for _, f := range z.File {
+		if strings.Contains(f.Name, "acme") || strings.Contains(f.Name, "module") {
+			t.Errorf("name leaked in entry %s", f.Name)
+		}
+		rc, _ := f.Open()
+		body, _ := io.ReadAll(rc)
+		rc.Close()
+		if !strings.Contains(f.Name, "/sample/") && (strings.Contains(string(body), "acme") || strings.Contains(string(body), "module")) {
+			t.Errorf("name leaked inside %s", f.Name)
 		}
 	}
 }
