@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data sample report</title>
+<link rel="icon" href="/*ICON*/">
+<style>
+/*THEME*/
+main{max-width:860px;margin:0 auto;padding:28px 20px 64px}
+h1{font-size:28px;font-weight:600;margin:22px 0 6px}
+h2{font-size:17px;font-weight:600;margin:0 0 12px;display:flex;gap:10px;align-items:center}
+.num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--navy);color:var(--glow);font-size:13px;font-weight:700;box-shadow:0 0 12px rgba(127,191,234,.35)}
+.lead{color:var(--muted);margin:0 0 24px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin:0 0 16px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input[type=text]{flex:1;min-width:240px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;font:13.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--bg);color:var(--fg)}
+button,.btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--fg);padding:8px 14px;border-radius:8px;font:inherit;font-size:14px;cursor:pointer;text-decoration:none;display:inline-flex;gap:6px;align-items:center}
+button:hover,.btn:hover{border-color:#3d4652;background:#2a2f37}
+button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+.primary{background:var(--navy2);border-color:#2b6cc0;color:#fff;font-weight:600;box-shadow:0 0 18px rgba(127,191,234,.25)}
+.primary:hover{background:#185fb6;border-color:var(--glow)}
+button:disabled{opacity:.55;cursor:not-allowed}
+.big{padding:12px 20px;font-size:15px}
+.chips{margin:10px 0 6px}
+.chip{padding:4px 10px;font-size:13px;border-radius:999px}
+.dirs{margin-top:10px;border:1px solid var(--line);border-radius:10px;max-height:260px;overflow:auto;background:var(--bg)}
+.dirs button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:8px 12px;font-size:14px;background:transparent}
+.dirs button:last-child{border-bottom:0}
+.dirs button:hover{background:var(--panel2)}
+.empty{padding:12px;color:var(--muted);font-size:14px}
+label.opt{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+label.opt:last-of-type{border-bottom:0}
+label.opt input{margin-top:4px;width:16px;height:16px;accent-color:var(--glow)}
+.hint{color:var(--muted);font-size:13px;display:block}
+select{padding:4px 8px;border:1px solid var(--line);border-radius:6px;font:inherit;font-size:13px;background:var(--bg);color:var(--fg)}
+.log{background:#0e1013;color:#cfe4f5;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;max-height:220px;overflow:auto;white-space:pre-wrap}
+table{margin:8px 0}
+.ai{border-left:3px solid var(--glow);padding:6px 12px;margin:8px 0;color:var(--fg);font-size:14px}
+.hide{display:none!important}
+.err{color:#ff8a80;font-size:14px;margin-top:8px}
+footer{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px;margin-top:28px}
+.spinner{width:14px;height:14px;border:2px solid rgba(127,191,234,.2);border-top-color:var(--glow);border-radius:50%;animation:spin 1s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spinner{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <img class="banner" src="/*BANNER*/" alt="CODERCOPS" id="brand">
+  <h1>Data sample report</h1>
+  <p class="lead">Describes all the data in a folder and picks a 10% sample of it, then puts both in one zip you can check before sending. It runs only on this computer and uploads nothing by itself.</p>
+
+  <section id="pick">
+    <h2><span class="num">1</span>Choose the folder</h2>
+    <div class="row">
+      <input type="text" id="path" aria-label="Folder path" spellcheck="false">
+      <button id="up" title="Go to the parent folder">Up</button>
+      <button id="go">Open</button>
+    </div>
+    <div class="row chips" id="roots"></div>
+    <div class="dirs" id="dirs" aria-label="Folders inside"></div>
+    <span class="hint" style="margin-top:8px">The report covers the folder shown above and everything inside it. If it holds several repositories, each gets its own report.</span>
+    <div class="err" id="pickErr"></div>
+  </section>
+
+  <section id="opts">
+    <h2><span class="num">2</span>Options</h2>
+    <label class="opt"><input type="checkbox" id="mask"><span>Hide folder and file names<span class="hint">Names are replaced with short codes in the reports and the sample. File contents are not changed.</span></span></label>
+    <label class="opt"><input type="checkbox" id="gh"><span>Add pull request and issue counts from GitHub<span class="hint" id="ghHint">Uses your GitHub login. Only the repository name is sent; only counts come back.</span></span></label>
+    <label class="opt"><input type="checkbox" id="ai"><span>Add a short AI description
+      <select id="llm" aria-label="AI provider"><option value="anthropic">Anthropic</option><option value="openai">OpenAI</option><option value="gemini">Gemini</option></select>
+      <span class="hint" id="aiHint">Uses your own API key. Only names and counts are sent, never file contents.</span></span></label>
+  </section>
+
+  <section id="run">
+    <h2><span class="num">3</span>Make the report</h2>
+    <button class="primary big" id="start">Create my report</button>
+    <div class="err" id="runErr"></div>
+    <div id="progress" class="hide" style="margin-top:14px">
+      <div class="row" style="margin-bottom:8px"><span class="spinner" id="spin"></span><span id="state">Working…</span></div>
+      <div class="log" id="log" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section id="result" class="hide">
+    <h2><span class="num">4</span>Check it, then send it</h2>
+    <div id="sets"></div>
+    <p class="hint hide" id="splitNote" style="margin-top:14px">The zip is bigger than one upload can be, so it was split into parts. Download and upload every part.</p>
+    <div class="row" id="dls" style="margin-top:14px"></div>
+    <div class="row" style="margin-top:10px">
+      <button id="reveal">Show in folder</button>
+      <a class="btn big hide" id="form" href="#" target="_blank" rel="noopener noreferrer">Open the upload form</a>
+    </div>
+    <p class="hint" id="where" style="margin-top:10px"></p>
+    <p class="hint hide" id="join"></p>
+    <p class="hint">Open report.html inside the zip and look through the sample folder before you send anything.</p>
+  </section>
+
+  <footer><span id="ver"></span><button id="quit">Close the program</button></footer>
+</main>
+<script>
+(function(){
+  "use strict";
+  var token = new URLSearchParams(location.search).get("t") || "";
+  var $ = function(id){ return document.getElementById(id); };
+  var cfg = {}, jobId = "", timer = 0;
+
+  function api(path, opts){
+    opts = opts || {};
+    opts.headers = Object.assign({"X-Token": token}, opts.headers || {});
+    return fetch(path, opts).then(function(r){
+      return r.json().catch(function(){ return {}; }).then(function(body){
+        if(!r.ok){ throw new Error(body.error || ("Request failed (" + r.status + ")")); }
+        return body;
+      });
+    });
+  }
+  function el(tag, attrs, text){
+    var e = document.createElement(tag);
+    for (var k in (attrs || {})) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  function load(path){
+    $("pickErr").textContent = "";
+    api("/api/ls?path=" + encodeURIComponent(path || "")).then(function(d){
+      $("path").value = d.path;
+      $("up").disabled = !d.parent;
+      $("up").dataset.parent = d.parent || "";
+      var box = $("dirs"); box.textContent = "";
+      if (!d.dirs || !d.dirs.length){ box.appendChild(el("div", {"class":"empty"}, "No folders inside. This folder can still be used.")); }
+      (d.dirs || []).forEach(function(x){
+        var b = el("button", {type:"button"}, "📁  " + x.name);
+        b.addEventListener("click", function(){ load(x.path); });
+        box.appendChild(b);
+      });
+      var roots = $("roots"); roots.textContent = "";
+      (d.roots || []).forEach(function(x){
+        var b = el("button", {type:"button", "class":"chip"}, x.name);
+        b.addEventListener("click", function(){ load(x.path); });
+        roots.appendChild(b);
+      });
+    }).catch(function(e){ $("pickErr").textContent = e.message; });
+  }
+
+  $("up").addEventListener("click", function(){ if (this.dataset.parent) load(this.dataset.parent); });
+  $("go").addEventListener("click", function(){ load($("path").value); });
+  $("path").addEventListener("keydown", function(e){ if (e.key === "Enter") load(this.value); });
+
+  function aiHint(){
+    var p = $("llm").value, has = cfg.aiKeys && cfg.aiKeys[p];
+    var names = {anthropic:"ANTHROPIC_API_KEY", openai:"OPENAI_API_KEY", gemini:"GEMINI_API_KEY"};
+    $("aiHint").textContent = has
+      ? "Uses your own " + p + " key. Only names and counts are sent, never file contents."
+      : (p === "anthropic"
+          ? "Needs your own key: run `ant auth login`, or put ANTHROPIC_API_KEY=… in a file named .env next to this program. Only names and counts are sent."
+          : "Needs your own key: put " + names[p] + "=… in a file named .env next to this program. Only names and counts are sent.");
+  }
+  $("llm").addEventListener("change", aiHint);
+
+  $("start").addEventListener("click", function(){
+    $("runErr").textContent = "";
+    $("result").classList.add("hide");
+    var body = {path: $("path").value, maskNames: $("mask").checked, github: $("gh").checked, ai: $("ai").checked, llm: $("llm").value};
+    $("start").disabled = true;
+    api("/api/scan", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body)}).then(function(d){
+      jobId = d.id;
+      $("progress").classList.remove("hide");
+      $("spin").classList.remove("hide");
+      $("state").textContent = "Working… this can take a while for big folders.";
+      poll();
+    }).catch(function(e){ $("runErr").textContent = e.message; $("start").disabled = false; });
+  });
+
+  function poll(){
+    api("/api/status?id=" + jobId).then(function(d){
+      var log = $("log");
+      log.textContent = (d.lines || []).join("\n");
+      log.scrollTop = log.scrollHeight;
+      if (d.state === "running"){ timer = setTimeout(poll, 700); return; }
+      $("start").disabled = false;
+      $("spin").classList.add("hide");
+      if (d.state === "error"){ $("state").textContent = "Something went wrong."; $("runErr").textContent = d.error; return; }
+      $("state").textContent = "Done.";
+      show(d.result);
+    }).catch(function(e){ $("runErr").textContent = e.message; $("start").disabled = false; });
+  }
+
+  function show(r){
+    var sets = $("sets"); sets.textContent = "";
+    (r.datasets || []).forEach(function(ds){
+      var wrap = el("div");
+      wrap.appendChild(el("h3", {style:"font-size:15px;margin:14px 0 4px"}, ds.name));
+      wrap.appendChild(el("div", {"class":"hint"}, ds.files.toLocaleString() + " files, " + ds.size + ", " + ds.items.toLocaleString() + " items in the sample"));
+      if (ds.ai){ wrap.appendChild(el("div", {"class":"ai"}, ds.ai)); }
+      var t = el("table"), h = el("tr");
+      ["Type","Can be sampled","Sampled","Share"].forEach(function(x, i){ h.appendChild(el("th", i ? {"class":"n"} : {}, x)); });
+      t.appendChild(h);
+      (ds.groups || []).forEach(function(g){
+        var tr = el("tr");
+        tr.appendChild(el("td", {}, g.type + " (" + g.unit + ")"));
+        tr.appendChild(el("td", {"class":"n"}, g.eligible));
+        tr.appendChild(el("td", {"class":"n"}, g.sampled));
+        tr.appendChild(el("td", {"class":"n"}, g.percent.toFixed(2) + "%"));
+        t.appendChild(tr);
+      });
+      wrap.appendChild(t);
+      (ds.notes || []).forEach(function(n){ wrap.appendChild(el("div", {"class":"note"}, n)); });
+      if (ds.secrets){ wrap.appendChild(el("div", {"class":"note"}, ds.secrets + " files with passwords or keys were found and kept out of the sample. They are listed in the report.")); }
+      if (ds.personal){ wrap.appendChild(el("div", {"class":"note"}, "Personal data (such as emails or phone numbers) is in " + ds.personal + " sampled files. Nothing was changed. Check them in the report before sending.")); }
+      if (!ds.secrets && !ds.personal){ wrap.appendChild(el("div", {"class":"good"}, "No secrets or personal data were found in the sample.")); }
+      sets.appendChild(wrap);
+    });
+    var dls = $("dls"); dls.textContent = "";
+    (r.files || []).forEach(function(f){
+      var a = el("a", {"class": "btn primary big", href: "/api/download?id=" + encodeURIComponent(jobId) + "&part=" + f.index + "&t=" + encodeURIComponent(token)},
+        (r.split ? "Download part " + (f.index + 1) + " (" + f.size + ")" : "Download the zip (" + f.size + ")"));
+      dls.appendChild(a);
+    });
+    $("splitNote").classList.toggle("hide", !r.split);
+    $("join").classList.toggle("hide", !r.split);
+    $("join").textContent = r.joinHelp || "";
+    $("where").textContent = "Also saved at " + r.where;
+    $("result").classList.remove("hide");
+    $("result").scrollIntoView({behavior: "smooth", block: "start"});
+  }
+
+  $("reveal").addEventListener("click", function(){ api("/api/reveal?id=" + jobId, {method:"POST"}).catch(function(){}); });
+  $("quit").addEventListener("click", function(){
+    api("/api/quit", {method:"POST"}).then(function(){ document.body.innerHTML = "<main><p>The program has closed. You can close this tab.</p></main>"; });
+  });
+
+  api("/api/config").then(function(c){
+    cfg = c;
+    $("brand").alt = c.brand;
+    $("ver").textContent = "data-sample-report " + c.version + " · reports are saved in " + c.out;
+    if (c.uploadUrl){ $("form").href = c.uploadUrl; $("form").classList.remove("hide"); }
+    if (!c.github){ $("ghHint").textContent = "No GitHub login found. Run `gh auth login` first, or set GITHUB_TOKEN. Only the repository name is sent; only counts come back."; }
+    aiHint();
+    load(c.home);
+  }).catch(function(e){ $("pickErr").textContent = e.message; });
+})();
+</script>
+</body>
+</html>

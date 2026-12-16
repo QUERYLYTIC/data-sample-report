@@ -22,7 +22,8 @@ import (
 // Result describes a finished run.
 type Result struct {
 	RunDir   string
-	Zip      string
+	Zip      string   // the zip, or "" when it was split into Parts
+	Parts    []string // name.zip.001, .002 ... when the zip was too big for one upload
 	Multi    bool
 	Datasets []*DatasetResult
 }
@@ -108,6 +109,14 @@ func Run(root string, opt *model.Options) (*Result, error) {
 	if res.Zip, err = report.Zip(runDir); err != nil {
 		return nil, err
 	}
+	parts, err := report.Split(res.Zip, report.PartSize)
+	if err != nil {
+		return nil, err
+	}
+	if parts != nil {
+		opt.Say(fmt.Sprintf("The zip is over %s, so it was split into %d parts", report.Bytes(report.PartSize), len(parts)))
+		res.Parts, res.Zip = parts, ""
+	}
 	return res, nil
 }
 
@@ -142,6 +151,9 @@ func one(t Target, dir string, skip []string, tools analyze.Tools, masker *repor
 	notes := append(plan.Notes, sr.Notes...)
 
 	m := report.Build(ds, masker != nil, tools.FFmpeg != "", sr.PII, notes)
+	if opt.AI {
+		addAI(m, opt)
+	}
 	opt.Say("Writing the reports")
 	for _, write := range []func(string, *report.Metadata) error{report.WriteJSON, report.WriteHTML, report.WritePDF, report.WriteXLSX} {
 		if err := write(dir, m); err != nil {

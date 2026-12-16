@@ -82,3 +82,39 @@ func TestReports(t *testing.T) {
 		t.Error("html content")
 	}
 }
+
+func TestSplit(t *testing.T) {
+	d := t.TempDir()
+	p := filepath.Join(d, "x.zip")
+	body := make([]byte, 10000)
+	for i := range body {
+		body[i] = byte(i * 7)
+	}
+	os.WriteFile(p, body, 0o644)
+	if parts, err := Split(p, 20000); err != nil || parts != nil {
+		t.Fatalf("small zip split: %v %v", parts, err)
+	}
+	parts, err := Split(p, 3000)
+	if err != nil || len(parts) != 4 {
+		t.Fatalf("parts %v %v", parts, err)
+	}
+	if _, err := os.Stat(p); !os.IsNotExist(err) {
+		t.Error("whole zip should be removed after splitting")
+	}
+	var joined []byte
+	for i, part := range parts {
+		if filepath.Base(part) != "x.zip.00"+string(rune('1'+i)) {
+			t.Errorf("part name %s", part)
+		}
+		b, _ := os.ReadFile(part)
+		joined = append(joined, b...)
+	}
+	if string(joined) != string(body) {
+		t.Error("joined parts differ from the original")
+	}
+	exact := filepath.Join(d, "y.zip")
+	os.WriteFile(exact, body[:6000], 0o644)
+	if parts, _ := Split(exact, 3000); len(parts) != 2 {
+		t.Errorf("exact multiple gave %d parts", len(parts))
+	}
+}
