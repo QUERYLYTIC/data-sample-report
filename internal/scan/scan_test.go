@@ -2,6 +2,7 @@ package scan
 
 import (
 	"archive/zip"
+	"bytes"
 	"io"
 	"os"
 	"path/filepath"
@@ -9,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/QUERYLYTIC/data-sample-report/internal/model"
+	"github.com/QUERYLYTIC/data-sample-report/internal/report"
 )
 
 func mk(t *testing.T, p string) {
@@ -105,5 +107,35 @@ func TestRunMasked(t *testing.T) {
 		if !strings.Contains(f.Name, "/sample/") && (strings.Contains(string(body), "acme") || strings.Contains(string(body), "module")) {
 			t.Errorf("name leaked inside %s", f.Name)
 		}
+	}
+}
+
+func TestRunSplitsBigZip(t *testing.T) {
+	old := report.PartSize
+	report.PartSize = 2048
+	defer func() { report.PartSize = old }()
+	root := filepath.Join(t.TempDir(), "data")
+	os.MkdirAll(root, 0o755)
+	for i := 0; i < 5; i++ {
+		os.WriteFile(filepath.Join(root, string(rune('a'+i))+".txt"), []byte(strings.Repeat("some words here\n", 400+i)), 0o644)
+	}
+	res, err := Run(root, &model.Options{Out: t.TempDir()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.Zip != "" || len(res.Parts) < 2 {
+		t.Fatalf("zip %q parts %v", res.Zip, res.Parts)
+	}
+	var joined []byte
+	for _, p := range res.Parts {
+		b, _ := os.ReadFile(p)
+		joined = append(joined, b...)
+	}
+	z, err := zip.NewReader(bytes.NewReader(joined), int64(len(joined)))
+	if err != nil {
+		t.Fatalf("joined parts are not a zip: %v", err)
+	}
+	if len(z.File) == 0 {
+		t.Error("joined zip is empty")
 	}
 }

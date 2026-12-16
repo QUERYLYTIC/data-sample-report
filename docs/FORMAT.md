@@ -2,6 +2,10 @@
 
 This page describes the files in a data-sample-report zip, for anyone who reads them with scripts. Field names are stable within a major version.
 
+## Split zips
+
+A zip over 9 GiB is cut into `name.zip.001`, `name.zip.002` and so on, each at most 9 GiB, so every part fits a 10 GB upload. The parts are plain byte slices of one zip: joined in order (`cat name.zip.0* > name.zip`) they are the original zip byte for byte.
+
 ## Units
 
 | Type | Unit | Notes |

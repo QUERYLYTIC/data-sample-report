@@ -2,6 +2,7 @@ package report
 
 import (
 	"archive/zip"
+	"fmt"
 	"io"
 	"io/fs"
 	"os"
@@ -72,6 +73,60 @@ func Zip(dir string) (string, error) {
 		return "", err
 	}
 	return out, fh.Close()
+}
+
+// PartSize is the largest piece a zip is split into. Google Forms takes files
+// of up to 10 GB; 9 GiB stays under that however the form counts a gigabyte.
+var PartSize int64 = 9 << 30
+
+// Split cuts a zip larger than size into name.zip.001, name.zip.002 and so
+// on, each at most size bytes, and removes the whole zip. Joined back in
+// order they are the original zip byte for byte. It returns nil when the zip
+// is small enough to stay whole.
+func Split(zipPath string, size int64) ([]string, error) {
+	st, err := os.Stat(zipPath)
+	if err != nil {
+		return nil, err
+	}
+	if st.Size() <= size {
+		return nil, nil
+	}
+	in, err := os.Open(zipPath)
+	if err != nil {
+		return nil, err
+	}
+	var parts []string
+	for i := 1; ; i++ {
+		p := fmt.Sprintf("%s.%03d", zipPath, i)
+		out, err := os.Create(p)
+		if err != nil {
+			in.Close()
+			return nil, err
+		}
+		n, err := io.CopyN(out, in, size)
+		if cerr := out.Close(); err == nil {
+			err = cerr
+		}
+		if n == 0 {
+			os.Remove(p)
+			break
+		}
+		parts = append(parts, p)
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			in.Close()
+			return nil, err
+		}
+	}
+	in.Close()
+	return parts, os.Remove(zipPath)
+}
+
+// JoinHelp tells people how to put split parts back together.
+func JoinHelp(name string) string {
+	return fmt.Sprintf("To join the parts: on macOS or Linux run  cat %[1]s.0* > %[1]s  ; on Windows run  copy /b %[1]s.001+%[1]s.002 %[1]s  (list every part); or open %[1]s.001 with 7-Zip.", name)
 }
 
 // ReadmeText explains the zip's contents to whoever opens it.

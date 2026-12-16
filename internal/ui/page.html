@@ -93,12 +93,14 @@ footer{display:flex;justify-content:space-between;align-items:center;color:var(-
   <section id="result" class="hide">
     <h2><span class="num">4</span>Check it, then send it</h2>
     <div id="sets"></div>
-    <div class="row" style="margin-top:14px">
-      <a class="btn primary big" id="dl" href="#">Download the zip</a>
+    <p class="hint hide" id="splitNote" style="margin-top:14px">The zip is bigger than one upload can be, so it was split into parts. Download and upload every part.</p>
+    <div class="row" id="dls" style="margin-top:14px"></div>
+    <div class="row" style="margin-top:10px">
       <button id="reveal">Show in folder</button>
       <a class="btn big hide" id="form" href="#" target="_blank" rel="noopener noreferrer">Open the upload form</a>
     </div>
     <p class="hint" id="where" style="margin-top:10px"></p>
+    <p class="hint hide" id="join"></p>
     <p class="hint">Open report.html inside the zip and look through the sample folder before you send anything.</p>
   </section>
 
@@ -218,9 +220,16 @@ footer{display:flex;justify-content:space-between;align-items:center;color:var(-
       if (!ds.secrets && !ds.personal){ wrap.appendChild(el("div", {"class":"good"}, "No secrets or personal data were found in the sample.")); }
       sets.appendChild(wrap);
     });
-    $("dl").href = "/api/download?id=" + encodeURIComponent(jobId) + "&t=" + encodeURIComponent(token);
-    $("dl").textContent = "Download the zip (" + r.zipSize + ")";
-    $("where").textContent = "Also saved at " + r.zipPath;
+    var dls = $("dls"); dls.textContent = "";
+    (r.files || []).forEach(function(f){
+      var a = el("a", {"class": "btn primary big", href: "/api/download?id=" + encodeURIComponent(jobId) + "&part=" + f.index + "&t=" + encodeURIComponent(token)},
+        (r.split ? "Download part " + (f.index + 1) + " (" + f.size + ")" : "Download the zip (" + f.size + ")"));
+      dls.appendChild(a);
+    });
+    $("splitNote").classList.toggle("hide", !r.split);
+    $("join").classList.toggle("hide", !r.split);
+    $("join").textContent = r.joinHelp || "";
+    $("where").textContent = "Also saved at " + r.where;
     $("result").classList.remove("hide");
     $("result").scrollIntoView({behavior: "smooth", block: "start"});
   }

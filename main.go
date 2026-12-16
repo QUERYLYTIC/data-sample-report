@@ -171,6 +171,13 @@ func printResult(w io.Writer, res *scan.Result) {
 	if res.Zip != "" {
 		fmt.Fprintln(w, "Zip:    ", res.Zip)
 	}
+	if len(res.Parts) > 0 {
+		fmt.Fprintf(w, "The zip was too big for one upload, so it is in %d parts. Upload all of them:\n", len(res.Parts))
+		for _, p := range res.Parts {
+			fmt.Fprintln(w, "  ", p)
+		}
+		fmt.Fprintln(w, report.JoinHelp(filepath.Base(strings.TrimSuffix(res.Parts[0], ".001"))))
+	}
 	fmt.Fprintln(w, "Folder: ", res.RunDir)
 	fmt.Fprintln(w, "Review the zip before you send it.")
 }

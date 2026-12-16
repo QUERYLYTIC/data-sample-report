@@ -10,4 +10,5 @@ First version.
 - Lists personal data found in the sample without changing it, and can hide folder and file names.
 - Writes metadata.json, inventory.csv, sample-index.csv, report.html, report.pdf and report.xlsx into one zip.
 - The page's upload button opens the CODERCOPS upload form (https://forms.gle/NDiJ8coDwcdkAvG9A); builds can point it at another form.
+- A zip over 9 GB is split into parts (`.zip.001`, `.002` ...) that each fit a 10 GB upload; the page offers one download per part.
 - Local browser page and command line. Optional GitHub pull request and issue counts and an optional AI description with the owner's own key.
